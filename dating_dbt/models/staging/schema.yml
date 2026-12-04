@@ -1,0 +1,49 @@
+version: 2
+
+# ЛР3: Data Quality Gates — тести на staging-шарі
+models:
+  - name: stg_profiles
+    description: "Очищені профілі: без дублікатів, email заповнено"
+    columns:
+      - name: profile_id
+        description: "Ідентифікатор профілю"
+        tests:
+          - unique
+          - not_null
+      - name: email
+        tests:
+          - not_null
+      - name: gender
+        tests:
+          - accepted_values:
+              values: ['male', 'female']
+
+  - name: stg_matches
+    columns:
+      - name: match_id
+        tests:
+          - unique
+          - not_null
+      - name: status
+        tests:
+          - accepted_values:
+              values: ['active', 'unmatched', 'blocked']
+
+  - name: stg_messages_sent
+    columns:
+      - name: message_id
+        tests:
+          - unique
+          - not_null
+      - name: match_id
+        tests:
+          - relationships:
+              to: ref('stg_matches')
+              field: match_id
+
+  - name: stg_subscription_tiers
+    columns:
+      - name: tier_id
+        tests:
+          - unique
+          - not_null

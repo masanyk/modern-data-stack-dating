@@ -40,3 +40,20 @@ $env:DBT_PROFILES_DIR="."      # PowerShell
 dbt debug
 dbt run
 ```
+
+## ЛР3. Оркестрація в Apache Airflow + Data Quality Gates
+
+Airflow 2.10 запускається в Docker (`airflow standalone`, образ із вбудованим dbt), бо на Windows він нативно не працює.
+DAG `dating_elt_pipeline` (`airflow/dags/dating_pipeline.py`), розклад `@daily`:
+
+```
+extract_and_load_raw_data (PythonOperator) >> dbt_run_transformations (BashOperator) >> dbt_test_data_quality (BashOperator)
+```
+
+`dating_dbt/models/staging/schema.yml` містить 12 тестів: `unique` / `not_null` для `stg_profiles.profile_id`, `accepted_values`, `relationships` тощо. Усі 12 проходять (PASS=12).
+
+```bash
+docker compose up -d --build   # http://localhost:8080, логін admin / admin
+```
+
+![Airflow Graph](images/lab3_airflow_graph.jpg)
