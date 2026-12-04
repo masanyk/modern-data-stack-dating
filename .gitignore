@@ -1,0 +1,16 @@
+venv/
+__pycache__/
+*.pyc
+data_lake/
+.env
+# dbt
+dating_dbt/target/
+dating_dbt/dbt_packages/
+dating_dbt/logs/
+logs/
+# Airflow
+airflow/airflow.cfg
+airflow/airflow.db
+airflow/logs/
+airflow/webserver_config.py
+airflow/standalone_admin_password.txt
