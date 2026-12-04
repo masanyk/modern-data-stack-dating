@@ -57,3 +57,46 @@ docker compose up -d --build   # http://localhost:8080, логін admin / admin
 ```
 
 ![Airflow Graph](images/lab3_airflow_graph.jpg)
+
+## ЛР4. BI (Metabase) та Data Lineage (dbt docs)
+
+Metabase працює в тому ж `docker-compose.yml` і підключається до DWH за хостом `dwh_postgres` (ім'я сервісу у Docker-мережі, а не `localhost`).
+На цій машині порт 3000 зайнятий, тому Metabase опубліковано на **http://localhost:3001**.
+
+Дашборд «Дейтинг-сервіс: аналітика»:
+- **Кількість метчів по днях** — лінійний графік по `fct_matches`;
+- **Топ-5 користувачів за кількістю метчів** — `fct_matches` JOIN `dim_profiles`, стовпчикова діаграма (додаткове завдання);
+- **Профілі за рівнем підписки** — кільцева діаграма по `dim_profiles`.
+
+![Metabase](images/lab4_metabase_dashboard.jpg)
+
+Документація моделей описана в `models/marts/schema.yml` (Docs as Code):
+```bash
+cd dating_dbt
+dbt docs generate
+dbt docs serve --port 8081     # 8080 зайнятий Airflow
+```
+
+Lineage для `fct_matches`:
+![Lineage fct_matches](images/lab4_lineage_fct_matches.jpg)
+
+Повний граф: sources → staging → marts (додаткове завдання):
+![Lineage full](images/lab4_lineage_full.jpg)
+
+## Підсумкова архітектура
+
+```
+Python (Faker, Pandas) ──► Parquet (data_lake/) ──► PostgreSQL raw ──► dbt staging ──► dbt marts ──► Metabase
+                     └──────────────── оркестрація: Apache Airflow (Docker) ────────────────┘
+```
+
+| Компонент | Технологія | Адреса |
+|---|---|---|
+| Сховище (DWH) | PostgreSQL 15 (Docker) | localhost:5432 |
+| Трансформації | dbt-postgres 1.10 | — |
+| Оркестрація | Apache Airflow 2.10 (Docker) | localhost:8080 |
+| BI | Metabase (Docker) | localhost:3001 |
+| Документація | dbt docs | localhost:8081 |
+
+---
+Виконав: Процак М.С., група КІ-402, варіант 16.

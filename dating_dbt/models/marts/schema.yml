@@ -1,0 +1,64 @@
+version: 2
+
+# ЛР4: Docs as Code — опис вітрин даних для dbt docs / Data Lineage
+models:
+  - name: fct_matches
+    description: "Таблиця фактів метчів: кожен рядок — взаємна симпатія двох профілів."
+    columns:
+      - name: match_id
+        description: "Унікальний ідентифікатор метчу"
+        tests:
+          - unique
+          - not_null
+      - name: profile_id_1
+        description: "Перший учасник метчу (FK на dim_profiles)"
+        tests:
+          - relationships:
+              to: ref('dim_profiles')
+              field: profile_id
+      - name: profile_id_2
+        description: "Другий учасник метчу (FK на dim_profiles)"
+      - name: matched_at
+        description: "Дата й час метчу"
+      - name: status
+        description: "Статус метчу: active / unmatched / blocked"
+      - name: messages_count
+        description: "Кількість повідомлень у межах метчу"
+      - name: total_subscription_value
+        description: "Сумарна місячна вартість підписок обох учасників, грн"
+
+  - name: fct_messages_sent
+    description: "Таблиця фактів повідомлень, надісланих у межах метчів."
+    columns:
+      - name: message_id
+        description: "Унікальний ідентифікатор повідомлення"
+        tests:
+          - unique
+          - not_null
+      - name: match_id
+        description: "Метч, у межах якого надіслано повідомлення"
+      - name: sender_profile_id
+        description: "Відправник (FK на dim_profiles)"
+      - name: message_length
+        description: "Довжина повідомлення в символах"
+
+  - name: dim_profiles
+    description: "Вимір профілів користувачів, збагачений містом і рівнем підписки."
+    columns:
+      - name: profile_id
+        description: "Унікальний ідентифікатор профілю"
+        tests:
+          - unique
+          - not_null
+      - name: full_name
+        description: "Ім'я та прізвище"
+      - name: city
+        description: "Місто користувача (з dim_locations)"
+      - name: tier_name
+        description: "Рівень підписки (Free / Plus / Gold / Platinum)"
+
+  - name: dim_locations
+    description: "Вимір міст України, у яких зареєстровані користувачі."
+
+  - name: dim_subscription_tiers
+    description: "Вимір рівнів платної підписки з ціною та лімітами."

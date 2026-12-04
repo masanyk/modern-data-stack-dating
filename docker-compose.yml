@@ -33,5 +33,13 @@ services:
     depends_on:
       - dwh_postgres
 
+  # ЛР4: BI-інструмент Metabase
+  metabase:
+    image: metabase/metabase:v0.56.9
+    ports:
+      - "3001:3000"   # 3000 на цій машині зайнятий
+    depends_on:
+      - dwh_postgres
+
 volumes:
   pgdata:
