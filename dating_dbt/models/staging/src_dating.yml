@@ -1,0 +1,19 @@
+version: 2
+
+sources:
+  - name: raw_dating
+    description: "Сирі дані дейтинг-сервісу, завантажені Python-скриптом (ЛР1)"
+    schema: raw
+    tables:
+      - name: profiles
+        description: "Профілі користувачів (є дублікати та NULL email)"
+      - name: locations
+        description: "Міста користувачів"
+      - name: subscription_tiers
+        description: "Рівні платної підписки"
+      - name: matches
+        description: "Взаємні симпатії (метчі) між двома профілями"
+      - name: messages_sent
+        description: "Повідомлення, надіслані в межах метчу"
+      - name: app_reviews
+        description: "Відгуки користувачів про застосунок"

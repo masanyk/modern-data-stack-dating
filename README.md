@@ -26,3 +26,17 @@ python load_to_dwh.py          # генерує дані і завантажує
 | matches | 4000 |
 | messages_sent | 15000 |
 | app_reviews | 1500 |
+
+## ЛР2. Analytics Engineering з dbt
+
+dbt-проєкт `dating_dbt/` трансформує шар `raw` у схеми `staging` (views) і `marts` (tables) за схемою «зірка» (Кімбалл).
+
+- **staging:** `stg_profiles` (дедуплікація `ROW_NUMBER()`, `COALESCE` для email), `stg_locations`, `stg_subscription_tiers`, `stg_matches`, `stg_messages_sent`, `stg_app_reviews`
+- **marts:** `dim_profiles`, `dim_locations`, `dim_subscription_tiers`, `fct_matches` (з `messages_count` і `total_subscription_value`), `fct_messages_sent`
+
+```bash
+cd dating_dbt
+$env:DBT_PROFILES_DIR="."      # PowerShell
+dbt debug
+dbt run
+```
